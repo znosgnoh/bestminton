@@ -200,6 +200,7 @@ Total court fee is split weighted by playtime and headcount per player.
 - **Storage:** `localStorage` key `bestminton_locale` (+ cookie for future SSR); browser language detection on first visit.
 - **API:** `useI18n()` → `{ locale, setLocale, t }` from `contexts/LocaleContext.tsx`; message catalogs in `lib/i18n/messages/{en,vi,zh}.ts`.
 - **Pattern:** Add keys to all three locale files; use `t("namespace.key", { param })` in client components. Not every screen is migrated yet — extend catalogs as you touch UI.
+- **Seasonal skins:** Header theme picker (`auto` / `arena` / `christmas` / `newyear`) stored in `localStorage` + cookie `bestminton_skin`. Auto applies Christmas Dec 1–26 and New Year Dec 27–Jan 7 (Asia/Singapore). Skins remap CSS tokens via `html[data-skin]`; light/dark stays independent.
 
 
 Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts: **Leaderboard** (`/leaderboard#elo-guideline`, `components/leaderboard/EloGuideline.tsx`, data in `lib/eloGuideline.ts`). Kèo pages link via `EloGuidelineLink`.

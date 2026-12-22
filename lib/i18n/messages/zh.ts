@@ -19,6 +19,11 @@ const zh: Messages = {
   theme: {
     light: "切换到浅色模式",
     dark: "切换到深色模式",
+    label: "主题",
+    auto: "自动（节日）",
+    arena: "球场",
+    christmas: "圣诞",
+    newyear: "新年",
   },
   ptr: {
     pull: "下拉刷新",

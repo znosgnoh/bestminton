@@ -40,7 +40,7 @@ export default function LeaderboardClient({
       <div>
         <h1 className="tet-page-title">{t("leaderboard.title")}</h1>
         <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{t("leaderboard.subtitle")}</p>
-        <p className="tet-script mt-1 text-base text-amber-600 dark:text-amber-300">
+        <p className="tet-script mt-1 text-base text-amber-800 dark:text-amber-200">
           {t("leaderboard.brandTagline")}
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function LeaderboardClient({
                 {t("leaderboard.footerTitle")}
               </p>
             </div>
-            <p className="tet-script mt-0.5 text-base text-amber-600/90 dark:text-amber-200/80">
+            <p className="tet-script mt-0.5 text-base text-amber-800 dark:text-amber-200">
               {t("leaderboard.footerTagline")}
             </p>
           </footer>

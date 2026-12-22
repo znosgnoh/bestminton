@@ -92,7 +92,7 @@ export default function VideoCard({ video }: VideoCardProps) {
             </p>
           )}
         </div>
-        <span className="mt-0.5 shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+        <span className="mt-0.5 shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-200">
           #{video.position}
         </span>
       </div>
