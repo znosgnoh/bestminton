@@ -69,6 +69,7 @@ interface RawMatch {
   registrationClosesAt?: string | null;
   maxPlayers?: number | null;
   settlementDetails?: SettlementDetails | null;
+  cancelledAt?: string | null;
   createdAt: string;
 }
 
@@ -132,6 +133,7 @@ async function buildMatchDTO(match: RawMatch): Promise<MatchDTO> {
     registrationClosesAt: match.registrationClosesAt ?? null,
     maxPlayers: match.maxPlayers ?? null,
     settlementDetails: match.settlementDetails ?? null,
+    cancelledAt: match.cancelledAt ?? null,
     registrations: regDTOs,
   };
 }
@@ -294,6 +296,7 @@ export async function createMatches(data: {
           : null,
       maxPlayers,
       settlementDetails: null,
+      cancelledAt: null,
       createdAt: new Date().toISOString(),
     };
     const id = await idbAdd("matches", raw);
@@ -317,11 +320,35 @@ export async function updateMatch(
     registrationClosesAt?: string | null;
     maxPlayers?: number | null;
     settlementDetails?: SettlementDetails | null;
+    cancelledAt?: string | null;
   }
 ): Promise<MatchDTO> {
   const existing = await idbGetById<RawMatch>("matches", id);
   if (!existing) throw new Error("Match not found.");
   const updated = { ...existing, ...data };
+  await idbPut("matches", updated);
+  return buildMatchDTO(updated);
+}
+
+export async function cancelMatch(id: number): Promise<MatchDTO> {
+  const existing = await idbGetById<RawMatch>("matches", id);
+  if (!existing) throw new Error("Match not found.");
+  if (new Date(existing.scheduledAt).getTime() < Date.now()) {
+    throw new Error("Past matches cannot be cancelled.");
+  }
+  if (existing.cancelledAt) return buildMatchDTO(existing);
+  const updated = { ...existing, cancelledAt: new Date().toISOString() };
+  await idbPut("matches", updated);
+  return buildMatchDTO(updated);
+}
+
+export async function restoreMatch(id: number): Promise<MatchDTO> {
+  const existing = await idbGetById<RawMatch>("matches", id);
+  if (!existing) throw new Error("Match not found.");
+  if (new Date(existing.scheduledAt).getTime() < Date.now()) {
+    throw new Error("Past matches cannot be restored.");
+  }
+  const updated = { ...existing, cancelledAt: null };
   await idbPut("matches", updated);
   return buildMatchDTO(updated);
 }
@@ -345,8 +372,12 @@ export async function registerMember(matchId: number, memberId: number): Promise
     throw new Error("This member is deactivated and cannot register.");
   }
   const existingRegs = await idbGetByIndex<RawRegistration>("registrations", "matchId", matchId);
+  const matchForReg = await idbGetById<RawMatch>("matches", matchId);
+  if (matchForReg?.cancelledAt) {
+    throw new Error("This match has been cancelled.");
+  }
   if (!existingRegs.some((r) => r.memberId === memberId)) {
-    const match = await idbGetById<RawMatch>("matches", matchId);
+    const match = matchForReg;
     if (match?.maxPlayers != null) {
       const occupied = (
         await Promise.all(
@@ -404,6 +435,9 @@ export async function addGuest(
   const reg = regs.find((r) => r.memberId === memberId);
   if (!reg) throw new Error("Registration not found.");
   const match = await idbGetById<RawMatch>("matches", matchId);
+  if (match?.cancelledAt) {
+    throw new Error("This match has been cancelled.");
+  }
   if (match?.maxPlayers != null) {
     const occupied = (
       await Promise.all(

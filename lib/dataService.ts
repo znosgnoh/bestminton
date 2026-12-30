@@ -242,6 +242,30 @@ export function saveMatchSettlement(
   );
 }
 
+export function cancelMatch(id: number): Promise<MatchDTO> {
+  return via(
+    () =>
+      apiFetch<MatchDTO>(`/api/matches/${id}/cancel`, {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify(withAdminPin({})),
+      }),
+    () => localDb.cancelMatch(id)
+  );
+}
+
+export function restoreMatch(id: number): Promise<MatchDTO> {
+  return via(
+    () =>
+      apiFetch<MatchDTO>(`/api/matches/${id}/restore`, {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify(withAdminPin({})),
+      }),
+    () => localDb.restoreMatch(id)
+  );
+}
+
 export async function deleteMatch(id: number, confirmSynced: boolean): Promise<void> {
   await via(
     async () => {

@@ -30,6 +30,7 @@ export async function sendToMember(input: {
     subject: input.email.subject,
     html: input.email.html,
     text: input.email.text,
+    attachments: input.email.attachments,
   });
   if (!result.ok) {
     console.error("[email] send failed", input.eventType, input.entityKey, result.error);

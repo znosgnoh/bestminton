@@ -9,6 +9,7 @@ import { reminderKindsDue, shareIdsFingerprint } from "./reminders";
 import {
   allEligibleMembers,
   eligibleMembersByIds,
+  registeredMembersForMatch,
   unregisteredMembersForMatch,
 } from "./recipients";
 import { sendToMany } from "./notify";
@@ -20,31 +21,92 @@ import {
   renderLedgerRecordedEmail,
   renderLedgerRemittanceReceivedEmail,
 } from "./templates/ledger";
-import { renderMatchEmail } from "./templates/match";
+import { matchIcsAttachment } from "@/lib/calendarAttachment";
+import { serverMatchCalendarLinks } from "@/lib/calendar";
+import { isMatchCancelled } from "@/lib/matchCancelled";
+import { renderMatchCancelledEmail, renderMatchEmail } from "./templates/match";
+
+function matchCalendarPayload(match: {
+  id: number;
+  title: string;
+  venue: string;
+  scheduledAt: Date;
+  hours: number | null;
+  cancelledAt: Date | null;
+}) {
+  return {
+    calendarLinks: serverMatchCalendarLinks(match),
+    attachments: [matchIcsAttachment(match, "PUBLISH")],
+  };
+}
 
 export async function notifyMatchCreated(matchId: number): Promise<void> {
   const match = await db.match.findUnique({ where: { id: matchId } });
-  if (!match) return;
+  if (!match || isMatchCancelled(match)) return;
   const recipients = await unregisteredMembersForMatch(matchId);
   const matchUrl = `${getAppBaseUrl()}/matches/${matchId}`;
-  await sendToMany("MATCH_CREATED", `match:${matchId}:created`, recipients, (r) =>
-    renderMatchEmail({
+  const calendar = matchCalendarPayload(match);
+  await sendToMany("MATCH_CREATED", `match:${matchId}:created`, recipients, (r) => ({
+    ...renderMatchEmail({
       recipientName: r.name,
       title: match.title,
       venue: match.venue,
       scheduledAt: match.scheduledAt,
       matchUrl,
       kind: "created",
-    })
-  );
+      calendarLinks: calendar.calendarLinks,
+    }),
+    attachments: calendar.attachments,
+  }));
+}
+
+export async function notifyMatchCancelled(input: {
+  matchId: number;
+  cancelledAt: Date;
+  title: string;
+  venue: string;
+  scheduledAt: Date;
+  hours: number | null;
+  recipientIds?: number[];
+}): Promise<void> {
+  const recipients =
+    input.recipientIds != null
+      ? await eligibleMembersByIds(input.recipientIds)
+      : await registeredMembersForMatch(input.matchId);
+  if (recipients.length === 0) return;
+  const matchUrl = `${getAppBaseUrl()}/matches/${input.matchId}`;
+  const entityKey = `match:${input.matchId}:cancelled:${input.cancelledAt.toISOString()}`;
+  const attachments = [
+    matchIcsAttachment(
+      {
+        id: input.matchId,
+        title: input.title,
+        venue: input.venue,
+        scheduledAt: input.scheduledAt,
+        hours: input.hours,
+        cancelledAt: input.cancelledAt,
+      },
+      "CANCEL"
+    ),
+  ];
+  await sendToMany("MATCH_CANCELLED", entityKey, recipients, (r) => ({
+    ...renderMatchCancelledEmail({
+      recipientName: r.name,
+      title: input.title,
+      venue: input.venue,
+      scheduledAt: input.scheduledAt,
+      matchUrl,
+    }),
+    attachments,
+  }));
 }
 
 export async function runMatchReminderCron(
   now = new Date()
 ): Promise<{ sent96: number; sent48: number }> {
   const matches = await db.match.findMany({
-    where: { scheduledAt: { gt: now } },
-    select: { id: true, title: true, venue: true, scheduledAt: true },
+    where: { scheduledAt: { gt: now }, cancelledAt: null },
+    select: { id: true, title: true, venue: true, scheduledAt: true, hours: true, cancelledAt: true },
   });
   let sent96 = 0;
   let sent48 = 0;
@@ -54,16 +116,19 @@ export async function runMatchReminderCron(
       const eventType = kind === "96h" ? "MATCH_REMINDER_96H" : "MATCH_REMINDER_48H";
       const entityKey = `match:${match.id}:reminder-${kind}`;
       const recipients = await unregisteredMembersForMatch(match.id);
-      const result = await sendToMany(eventType, entityKey, recipients, (r) =>
-        renderMatchEmail({
+      const calendar = matchCalendarPayload(match);
+      const result = await sendToMany(eventType, entityKey, recipients, (r) => ({
+        ...renderMatchEmail({
           recipientName: r.name,
           title: match.title,
           venue: match.venue,
           scheduledAt: match.scheduledAt,
           matchUrl: `${getAppBaseUrl()}/matches/${match.id}`,
           kind: kind === "96h" ? "reminder-96h" : "reminder-48h",
-        })
-      );
+          calendarLinks: calendar.calendarLinks,
+        }),
+        attachments: calendar.attachments,
+      }));
       if (kind === "96h") sent96 += result.sent;
       else sent48 += result.sent;
     }

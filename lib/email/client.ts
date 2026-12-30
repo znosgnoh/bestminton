@@ -6,6 +6,7 @@ export type SendEmailInput = {
   subject: string;
   html: string;
   text: string;
+  attachments?: Array<{ filename: string; content: string; contentType?: string }>;
 };
 
 export type SendEmailResult =
@@ -30,6 +31,11 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       subject: input.subject,
       html: input.html,
       text: input.text,
+      attachments: input.attachments?.map((a) => ({
+        filename: a.filename,
+        content: a.content,
+        contentType: a.contentType,
+      })),
     });
     if (error) return { ok: false, error: error.message };
     if (!data?.id) return { ok: false, error: "missing_resend_id" };

@@ -12,4 +12,10 @@ export async function register() {
   } catch (err) {
     console.warn("[instrumentation] ensureMaxPlayersColumn:", err);
   }
+  try {
+    const { ensureMatchCancelledSchema } = await import("@/lib/ensureMatchCancelled");
+    await ensureMatchCancelledSchema();
+  } catch (err) {
+    console.warn("[instrumentation] ensureMatchCancelledSchema:", err);
+  }
 }

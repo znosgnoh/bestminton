@@ -11,6 +11,8 @@ import RegistrationCountdown from "@/components/matches/RegistrationCountdown";
 import RegistrationRow from "@/components/matches/RegistrationRow";
 import SettleForm from "@/components/matches/SettleForm";
 import TournamentBadge from "@/components/matches/TournamentBadge";
+import AddToCalendar from "@/components/matches/AddToCalendar";
+import { isMatchCancelled } from "@/lib/matchCancelled";
 import { useRegisterPullToRefresh } from "@/components/PullToRefresh";
 import { YouTubeUrlEditor } from "@/components/ui/YouTubeVideo";
 import { useI18n } from "@/contexts/LocaleContext";
@@ -132,11 +134,13 @@ function MatchDetailClientInner({
   }
 
   const isPast = new Date(match.scheduledAt) < new Date();
+  const cancelled = isMatchCancelled(match);
   const registrationClosed =
     match.registrationClosesAt != null &&
     (deadlineClosed || new Date(match.registrationClosesAt).getTime() <= Date.now());
   const canManageAsCaptain = (isManageMode || unlocked) && (!pinRequired || unlocked);
-  const canEditRegistration = (!isPast && !registrationClosed) || canManageAsCaptain;
+  const canEditRegistration =
+    !cancelled && ((!isPast && !registrationClosed) || canManageAsCaptain);
   const needsCaptainPin =
     (isPast || registrationClosed) && pinRequired && !unlocked && isManageMode;
   const totalHeadcount = matchHeadcount(registrations);
@@ -160,7 +164,14 @@ function MatchDetailClientInner({
         All Matches
       </Link>
 
-      {isPast && !canManageAsCaptain && (
+      {cancelled && (
+        <div className="tet-alert-info">
+          <p className="text-sm font-medium">{t("matches.matchCancelled")}</p>
+          <p className="mt-1 text-sm">{t("matches.matchCancelledHint")}</p>
+        </div>
+      )}
+
+      {isPast && !canManageAsCaptain && !cancelled && (
         <div className="tet-alert-info">
           <p className="text-sm">
             To update who played or settle costs, open this match from{" "}
@@ -176,13 +187,13 @@ function MatchDetailClientInner({
         </div>
       )}
 
-      {!isPast && registrationClosed && !canManageAsCaptain && (
+      {!isPast && !cancelled && registrationClosed && !canManageAsCaptain && (
         <div className="tet-alert-info">
           <p className="text-sm">{t("matches.registrationClosedCaptainHint")}</p>
         </div>
       )}
 
-      {!isPast && matchFull && !canManageAsCaptain && (
+      {!isPast && !cancelled && matchFull && !canManageAsCaptain && (
         <div className="tet-alert-info">
           <p className="text-sm">{t("matches.matchFullHint")}</p>
         </div>
@@ -214,7 +225,9 @@ function MatchDetailClientInner({
               {match.title}
             </h1>
           </div>
-          {isPast ? (
+          {cancelled ? (
+            <span className="tet-badge-cancelled">{t("common.cancelledBadge")}</span>
+          ) : isPast ? (
             <span className="tet-badge-past">{t("common.pastBadge")}</span>
           ) : (
             <span className="tet-badge-upcoming">{t("common.upcomingBadge")}</span>
@@ -261,9 +274,22 @@ function MatchDetailClientInner({
             {formatTime(match.scheduledAt)}
           </div>
         </div>
+        {!cancelled && (
+          <AddToCalendar
+            match={{
+              id: match.id,
+              title: match.title,
+              venue: match.venue,
+              scheduledAt: match.scheduledAt,
+              hours: match.hours,
+              cancelledAt: match.cancelledAt,
+            }}
+            dbAvailable={dbAvailable}
+          />
+        )}
       </div>
 
-      {match.registrationClosesAt && !isPast && (
+      {match.registrationClosesAt && !isPast && !cancelled && (
         <RegistrationCountdown
           closesAt={match.registrationClosesAt}
           onClosedChange={setDeadlineClosed}

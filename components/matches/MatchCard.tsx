@@ -6,6 +6,7 @@ import TournamentBadge from "./TournamentBadge";
 import { useI18n } from "@/contexts/LocaleContext";
 import { formatLocal } from "@/lib/datetime";
 import { matchHeadcount, slotsRemaining } from "@/lib/matchCapacity";
+import { isMatchCancelled } from "@/lib/matchCancelled";
 import type { MatchDTO } from "@/lib/types";
 
 interface MatchCardProps {
@@ -63,6 +64,9 @@ export default function MatchCard({ match }: MatchCardProps) {
               <RefreshCw size={10} />
               Weekly
             </span>
+          )}
+          {isMatchCancelled(match) && (
+            <span className="tet-badge-cancelled">{t("common.cancelledBadge")}</span>
           )}
           {match.synced && (
             <span className="tet-badge-synced">

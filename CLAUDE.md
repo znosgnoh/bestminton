@@ -4,8 +4,8 @@
 
 A full-stack web application that helps a badminton team manage their sessions end-to-end:
 
-- **Captains** access `/management` directly (not linked in the nav) to register members, schedule matches (single or recurring weekly), and manage settlement / ledger transactions. When `CAPTAIN_PIN` is set, the management UI and captain-only API mutations require that PIN (see §8–9).
-- **Players** visit the homepage, see upcoming matches, and self-register by tapping their avatar. They can also add guests with an optional name and Full / Half-time playtime flag. From **Kèo** (`/challenges`) they can view active challenges, place bets while a kèo is pending, and check the Elo leaderboard. **Videos** (`/videos`) lists session recordings from the team YouTube playlist. Mutating kèo actions (start / resolve / bulk), balances mark-paid, and nước cam settle use the shared **member PIN** (`MEMBER_PIN`, default `12345`).
+- **Captains** access `/management` directly (not linked in the nav) to register members, schedule matches (single or recurring weekly), cancel or restore upcoming matches, and manage settlement / ledger transactions. When `CAPTAIN_PIN` is set, the management UI and captain-only API mutations require that PIN (see §8–9).
+- **Players** visit the homepage, see upcoming matches, and self-register by tapping their avatar. Match detail and match emails include **Add to calendar** links (ICS file, Google Calendar, Outlook). When a captain cancels a match, registered players with email notifications on are emailed. They can also add guests with an optional name and Full / Half-time playtime flag. From **Kèo** (`/challenges`) they can view active challenges, place bets while a kèo is pending, and check the Elo leaderboard. **Videos** (`/videos`) lists session recordings from the team YouTube playlist. Mutating kèo actions (start / resolve / bulk), balances mark-paid, and nước cam settle use the shared **member PIN** (`MEMBER_PIN`, default `12345`).
 - **After a match**, the captain opens the match from `/management` → past match row → clipboard icon, enters the total court cost, hours played, and who paid. The app calculates each player's weighted share and syncs the expense directly to a Splitwise group (captain PIN required on those APIs when `CAPTAIN_PIN` is set).
 
 ---
@@ -58,6 +58,7 @@ A scheduled badminton session.
 | `isRecurring` | Boolean | Whether to auto-generate weekly |
 | `recurDayOfWeek` | Int? | 0=Sun … 6=Sat (when recurring) |
 | `synced` | Boolean | Whether Splitwise sync completed |
+| `cancelledAt` | DateTime? | Set when the captain cancels the session; null = active |
 | `createdAt` | DateTime | |
 
 ### MatchRegistration
@@ -217,7 +218,7 @@ Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts:
 | Path | Type | Description |
 | --- | --- | --- |
 | `/` | Page | Homepage — upcoming & past matches (tabs) |
-| `/matches/[id]` | Page | Match detail — registration, guest management |
+| `/matches/[id]` | Page | Match detail — registration, guest management, add to calendar |
 | `/matches/[id]?manage=1` | Page | Match detail with Settle section (captain only) |
 | `/management` | Page | Admin — members, matches, kèo; PIN gate when `CAPTAIN_PIN` set |
 | `/challenges` | Page | Kèo list — SSR pending/active; completed history loads on demand |
@@ -253,7 +254,10 @@ Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts:
 | `/api/members/[id]` | Route | `PUT` update, `DELETE` remove |
 | `/api/members/[id]/email-preferences` | Route | `PATCH` toggle email notifications (member PIN) |
 | `/api/matches` | Route | `GET` list, `POST` create (`notifyMembers` default `true` — email eligible members about the new match) |
-| `/api/matches/[id]` | Route | `GET` detail, `PUT` update, `DELETE` remove |
+| `/api/matches/[id]` | Route | `GET` detail, `PUT` update, `DELETE` remove (upcoming delete emails registered players) |
+| `/api/matches/[id]/calendar` | Route | `GET` ICS calendar file for the match |
+| `/api/matches/[id]/cancel` | Route | `POST` cancel upcoming match (captain PIN); emails registered players |
+| `/api/matches/[id]/restore` | Route | `POST` restore a cancelled upcoming match (captain PIN) |
 | `/api/matches/[id]/register` | Route | `POST` self-register, `DELETE` unregister |
 | `/api/matches/[id]/guests` | Route | `POST` add guest |
 | `/api/matches/[id]/guests/[guestId]` | Route | `PUT` update guest (playtime), `DELETE` remove |
@@ -262,7 +266,7 @@ Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts:
 | `/api/splitwise/expense` | Route | `POST` thin PIN + `matchId` wrapper around ledger record (returns 502 if Splitwise fails); **clients use `/api/ledger/record`** |
 | `/api/upload/avatar` | Route | `POST` upload member avatar (JPG/PNG, max 2MB) to Vercel Blob |
 
-**Captain PIN on APIs:** When `CAPTAIN_PIN` (or legacy `ADMIN_PIN`) is set, mutating captain routes require the PIN in the JSON body (`pin`) or `X-Captain-Pin` header. This includes member/match CRUD, settlement `PUT` on `/api/matches/[id]`, ledger record/import/rollback/reset-paid, nước cam settle rollback, Splitwise sync/import, avatar upload, and Elo reset. `dataService` attaches the stored session PIN via `lib/adminPinClient.ts`. Read-only routes (e.g. `GET /api/members`) stay open.
+**Captain PIN on APIs:** When `CAPTAIN_PIN` (or legacy `ADMIN_PIN`) is set, mutating captain routes require the PIN in the JSON body (`pin`) or `X-Captain-Pin` header. This includes member/match CRUD, match cancel/restore, settlement `PUT` on `/api/matches/[id]`, ledger record/import/rollback/reset-paid, nước cam settle rollback, Splitwise sync/import, avatar upload, and Elo reset. `dataService` attaches the stored session PIN via `lib/adminPinClient.ts`. Read-only routes (e.g. `GET /api/members`) stay open.
 
 **Member PIN on APIs:** `MEMBER_PIN` defaults to `12345` when unset (set explicitly empty to disable). Mutating member routes require it via JSON `pin` or `X-Member-Pin`: ledger mark-paid (`POST /api/ledger/settle`), drink settle (`POST /api/debts/settle`), kèo start/resolve/edit/delete/bulk, and email preference toggle (`PATCH /api/members/[id]/email-preferences`). Client unlock lives in separate `sessionStorage` keys via `lib/memberPinClient.ts` / `hooks/useMemberPin.ts`.
 
@@ -275,7 +279,8 @@ Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts:
 1. Navigate directly to `/management` (not linked in nav — captain-only URL). If `CAPTAIN_PIN` is configured, enter it once per browser tab (`ManagementGate` + `sessionStorage`).
 2. Add team members (name, optional avatar URL, optional Splitwise ID)
 3. Create a match: title, venue, date/time, recurring toggle
-4. Optionally create or manage kèo from the **Kèo** section or `/challenges/new` — adjust suggested handicap before starting
+4. Cancel an upcoming match from the match row (registered players are emailed); restore until start time if needed
+5. Optionally create or manage kèo from the **Kèo** section or `/challenges/new` — adjust suggested handicap before starting
 
 ### 6.2 Player — Self-Registration
 
@@ -284,6 +289,7 @@ Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts:
 3. Tap a match card → opens `/matches/[id]`
 4. Tap own avatar/name to toggle attendance
 5. Optionally tap **+ Guest** → form with optional name + Full/½ time toggle
+6. Optionally tap **Add to calendar** (ICS / Google / Outlook)
 
 ### 6.3 Captain — Post-Match Settlement
 
@@ -310,7 +316,7 @@ Implemented in `lib/elo.ts`. Player-facing explanation with examples and charts:
 - **Expense creation:** Settle records the in-app ledger first (`POST /api/ledger/record`). When the Splitwise bridge is on, the same action dual-writes to Splitwise. `POST /api/splitwise/expense` is a thin server wrapper (PIN + `matchId`); clients must not call it.
 - **Bridge:** `SPLITWISE_API_KEY` and `SPLITWISE_GROUP_ID` both set = bridge **on**. Unset = bridge **off**; ledger and `/balances` still work, Import Splitwise balances is hidden, and settle does not require `splitwiseId`.
 - **Avatar uploads:** Stored in Vercel Blob via `POST /api/upload/avatar`. Requires `BLOB_READ_WRITE_TOKEN` (auto-set when a Blob store is linked in Vercel). Without it, captains can still paste avatar URLs.
-- **Email notifications:** When `RESEND_API_KEY` is set, the app sends bilingual (VI+EN) emails for new matches (optional checkbox on create, default on), 96h/48h registration reminders, month-end court-money debt clear reminders (last SGT day of month, hooked from `/api/cron/match-reminders`), kèo resolve, drink settle, and ledger record/mark-paid. Unset = email bridge **off** (no errors). Members can opt out via `emailNotificationsEnabled` (management or profile).
+- **Email notifications:** When `RESEND_API_KEY` is set, the app sends bilingual (VI+EN) emails for new matches (optional checkbox on create, default on), 96h/48h registration reminders, match cancellation to registered players, month-end court-money debt clear reminders (last SGT day of month, hooked from `/api/cron/match-reminders`), kèo resolve, drink settle, and ledger record/mark-paid. New-match and reminder emails include add-to-calendar links and an ICS attachment. Unset = email bridge **off** (no errors). Members can opt out via `emailNotificationsEnabled` (management or profile).
 
 ---
 
@@ -367,4 +373,4 @@ APP_BASE_URL=https://your-app.vercel.app
 - **Function region:** Vercel functions run in Singapore (`sin1`) via `vercel.json` `regions` and `export const preferredRegion = "sin1"` in `app/layout.tsx`. Keep this next to Neon (`ap-southeast-1`); the previous default (`iad1`) added several seconds of US↔SG latency on every page.
 - **Kèo copy:** Challenge UI uses Vietnamese **kèo** labels in the product; routes remain `/challenges` for URLs.
 - **Recurring matches:** Creating a recurring match auto-generates instances for the next 8 weeks at the same day/time.
-- **After Prisma migrations:** Run `npx prisma migrate deploy` (or `migrate dev` locally) so the DB matches `schema.prisma`, then `npx prisma generate` and restart the dev server. Resolve (`POST /api/challenges/[id]/resolve`) requires migration `20260626120000_challenge_resolve_confirmation` (`confirmedHandicapPoints`, `confirmedScore` on `Challenge`); without it the transaction rolls back after Elo updates and the API returns 503. Splitwise sync requires `20260820120000_splitwise_expense_id_bigint` (`Expense.splitwiseExpenseId` as BIGINT).
+- **After Prisma migrations:** Run `npx prisma migrate deploy` (or `migrate dev` locally) so the DB matches `schema.prisma`, then `npx prisma generate` and restart the dev server. Resolve (`POST /api/challenges/[id]/resolve`) requires migration `20260626120000_challenge_resolve_confirmation` (`confirmedHandicapPoints`, `confirmedScore` on `Challenge`); without it the transaction rolls back after Elo updates and the API returns 503. Splitwise sync requires `20260820120000_splitwise_expense_id_bigint` (`Expense.splitwiseExpenseId` as BIGINT). Match cancel requires `20261230120000_match_cancelled_at` (`Match.cancelledAt` and `EmailEventType.MATCH_CANCELLED`).

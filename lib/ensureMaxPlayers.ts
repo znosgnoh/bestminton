@@ -14,6 +14,8 @@ export async function ensureMaxPlayersColumn(): Promise<void> {
       await db.$executeRawUnsafe(
         `ALTER TABLE "Match" ADD COLUMN IF NOT EXISTS "maxPlayers" INTEGER`
       );
+      const { ensureMatchCancelledSchema } = await import("@/lib/ensureMatchCancelled");
+      await ensureMatchCancelledSchema();
       ensured = true;
     })().catch((err) => {
       inFlight = null;

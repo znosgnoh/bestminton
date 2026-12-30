@@ -7,6 +7,7 @@ import MatchForm from "./MatchForm";
 import { useRegisterPullToRefresh } from "@/components/PullToRefresh";
 import { useI18n } from "@/contexts/LocaleContext";
 import * as dataService from "@/lib/dataService";
+import { isMatchCancelled } from "@/lib/matchCancelled";
 import type { MatchDTO } from "@/lib/types";
 
 interface MatchesSectionProps {
@@ -19,7 +20,12 @@ function sortMatches(all: MatchDTO[]): { upcoming: MatchDTO[]; past: MatchDTO[] 
   const now = new Date();
   const upcoming = all
     .filter((m) => new Date(m.scheduledAt) >= now)
-    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
+    .sort((a, b) => {
+      const aCancelled = isMatchCancelled(a) ? 1 : 0;
+      const bCancelled = isMatchCancelled(b) ? 1 : 0;
+      if (aCancelled !== bCancelled) return aCancelled - bCancelled;
+      return new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+    });
   const past = all
     .filter((m) => new Date(m.scheduledAt) < now)
     .sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime());

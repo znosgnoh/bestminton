@@ -53,6 +53,8 @@ const en = {
     weekly: "Weekly",
     synced: "Synced",
     youtubeVideo: "YouTube video",
+    cancelled: "Cancelled",
+    cancelledBadge: "Cancelled",
   },
   status: {
     pending: "Pending",
@@ -151,6 +153,12 @@ const en = {
       "This match is full. The captain can still update the roster from Management.",
     registeredWithCap: "Registered ({count}/{max} · {slots})",
     tournament: "Tournament",
+    addToCalendar: "Add to calendar",
+    calendarFile: "Calendar file",
+    googleCalendar: "Google Calendar",
+    outlookCalendar: "Outlook",
+    matchCancelled: "This match has been cancelled.",
+    matchCancelledHint: "Registration is closed because this session was cancelled.",
   },
   challenges: {
     title: "Kèo",
@@ -440,6 +448,15 @@ const en = {
     syncEmailsSkippedUnmapped: "Splitwise users not linked in app: {names}.",
     clone: "Clone",
     cloneTitle: "Clone match",
+    cancelMatch: "Cancel match",
+    cancelMatchTitle: "Cancel this match?",
+    cancelMatchMessage:
+      "Registered players will be emailed. You can restore the match until it starts.",
+    cancelMatchConfirm: "Cancel match",
+    restoreMatch: "Restore",
+    restoreMatchTitle: "Restore this match?",
+    restoreMatchMessage: "The match will show as upcoming again and registration will reopen.",
+    restoreMatchConfirm: "Restore",
     cloneHint:
       "Copied title, venue, time, tournament, player limit, and weekly setting. Pick a new date — players are not copied.",
     tournamentMatch: "Tournament match (fire UI)",

@@ -384,6 +384,8 @@ export interface MatchDTO {
   /** Max members+guests; null = unlimited */
   maxPlayers: number | null;
   settlementDetails: SettlementDetails | null;
+  /** ISO datetime when the captain cancelled the session; null = active */
+  cancelledAt: string | null;
   registrations: RegistrationDTO[];
 }
 
