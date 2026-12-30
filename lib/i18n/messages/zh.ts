@@ -157,7 +157,7 @@ const zh: Messages = {
     googleCalendar: "Google 日历",
     outlookCalendar: "Outlook",
     matchCancelled: "本场比赛已取消。",
-    matchCancelledHint: "本场已取消，报名已关闭。",
+    matchCancelledHint: "本场比赛已取消，报名已关闭。",
   },
   challenges: {
     title: "对局",
@@ -441,6 +441,7 @@ const zh: Messages = {
     cancelMatchTitle: "取消这场比赛？",
     cancelMatchMessage: "已报名的球员会收到邮件。开赛前可以恢复这场比赛。",
     cancelMatchConfirm: "取消比赛",
+    keepMatch: "保留比赛",
     restoreMatch: "恢复",
     restoreMatchTitle: "恢复这场比赛？",
     restoreMatchMessage: "比赛会重新出现在即将开始列表，报名也会重新开放。",

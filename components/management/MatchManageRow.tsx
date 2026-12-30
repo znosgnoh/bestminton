@@ -250,14 +250,15 @@ export default function MatchManageRow({
                 type="button"
                 onClick={() => setMode("restoring")}
                 disabled={acting}
-                className="tet-btn-icon"
+                className="tet-btn-ghost px-2 py-1.5 text-xs"
                 title={t("management.restoreMatch")}
               >
                 {acting && mode === "restoring" ? (
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={14} className="animate-spin" />
                 ) : (
-                  <RotateCcw size={16} />
+                  <RotateCcw size={14} />
                 )}
+                {t("management.restoreMatch")}
               </button>
             )}
             <button onClick={() => setMode("editing")} className="tet-btn-icon">
@@ -290,6 +291,7 @@ export default function MatchManageRow({
         title={t("management.cancelMatchTitle")}
         message={t("management.cancelMatchMessage")}
         confirmLabel={t("management.cancelMatchConfirm")}
+        cancelLabel={t("management.keepMatch")}
         onConfirm={handleCancel}
         onCancel={() => setMode("view")}
       />

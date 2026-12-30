@@ -166,8 +166,7 @@ function MatchDetailClientInner({
 
       {cancelled && (
         <div className="tet-alert-info">
-          <p className="text-sm font-medium">{t("matches.matchCancelled")}</p>
-          <p className="mt-1 text-sm">{t("matches.matchCancelledHint")}</p>
+          <p className="text-sm">{t("matches.matchCancelledHint")}</p>
         </div>
       )}
 

@@ -160,7 +160,7 @@ const vi: Messages = {
     googleCalendar: "Google Calendar",
     outlookCalendar: "Outlook",
     matchCancelled: "Trận này đã bị hủy.",
-    matchCancelledHint: "Đăng ký đã đóng vì buổi này đã bị hủy.",
+    matchCancelledHint: "Trận này đã bị hủy. Đăng ký đã đóng.",
   },
   challenges: {
     title: "Kèo",
@@ -456,6 +456,7 @@ const vi: Messages = {
     cancelMatchMessage:
       "Người đã đăng ký sẽ nhận email. Bạn có thể khôi phục trận cho đến giờ bắt đầu.",
     cancelMatchConfirm: "Hủy trận",
+    keepMatch: "Giữ trận",
     restoreMatch: "Khôi phục",
     restoreMatchTitle: "Khôi phục trận này?",
     restoreMatchMessage: "Trận sẽ hiện lại ở mục sắp tới và đăng ký sẽ mở lại.",

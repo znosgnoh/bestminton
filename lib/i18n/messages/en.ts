@@ -158,7 +158,7 @@ const en = {
     googleCalendar: "Google Calendar",
     outlookCalendar: "Outlook",
     matchCancelled: "This match has been cancelled.",
-    matchCancelledHint: "Registration is closed because this session was cancelled.",
+    matchCancelledHint: "This match has been cancelled. Registration is closed.",
   },
   challenges: {
     title: "Kèo",
@@ -453,6 +453,7 @@ const en = {
     cancelMatchMessage:
       "Registered players will be emailed. You can restore the match until it starts.",
     cancelMatchConfirm: "Cancel match",
+    keepMatch: "Keep match",
     restoreMatch: "Restore",
     restoreMatchTitle: "Restore this match?",
     restoreMatchMessage: "The match will show as upcoming again and registration will reopen.",

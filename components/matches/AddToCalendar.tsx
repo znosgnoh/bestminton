@@ -39,14 +39,14 @@ export default function AddToCalendar({ match, dbAvailable }: AddToCalendarProps
       </p>
       <div className="flex flex-wrap gap-2">
         {icsHref ? (
-          <a href={icsHref} className="tet-btn-ghost px-3 py-2 text-xs">
+          <a href={icsHref} className="tet-btn-ghost min-h-11 px-3 py-2 text-xs">
             <CalendarPlus size={14} />
             {t("matches.calendarFile")}
           </a>
         ) : (
           <button
             type="button"
-            className="tet-btn-ghost px-3 py-2 text-xs"
+            className="tet-btn-ghost min-h-11 px-3 py-2 text-xs"
             onClick={() => downloadIcs(match)}
           >
             <CalendarPlus size={14} />
@@ -57,7 +57,7 @@ export default function AddToCalendar({ match, dbAvailable }: AddToCalendarProps
           href={links.googleUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="tet-btn-ghost px-3 py-2 text-xs"
+          className="tet-btn-ghost min-h-11 px-3 py-2 text-xs"
         >
           {t("matches.googleCalendar")}
         </a>
@@ -65,7 +65,7 @@ export default function AddToCalendar({ match, dbAvailable }: AddToCalendarProps
           href={links.outlookUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="tet-btn-ghost px-3 py-2 text-xs"
+          className="tet-btn-ghost min-h-11 px-3 py-2 text-xs"
         >
           {t("matches.outlookCalendar")}
         </a>

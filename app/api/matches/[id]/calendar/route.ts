@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireDatabase } from "@/lib/apiHelpers";
 import { buildMatchIcs, matchIcsFilename } from "@/lib/calendar";
 import { ensureMaxPlayersColumn } from "@/lib/ensureMaxPlayers";
 import { isMatchCancelled } from "@/lib/matchCancelled";
@@ -15,6 +16,9 @@ export async function GET(
   if (isNaN(id)) {
     return NextResponse.json({ error: "Invalid match ID." }, { status: 400 });
   }
+
+  const unavailable = requireDatabase();
+  if (unavailable) return unavailable;
 
   await ensureMaxPlayersColumn();
   const match = await db.match.findUnique({ where: { id } });
