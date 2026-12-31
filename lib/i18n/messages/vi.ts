@@ -19,6 +19,11 @@ const vi: Messages = {
   theme: {
     light: "Chuyển sang sáng",
     dark: "Chuyển sang tối",
+    label: "Giao diện",
+    auto: "Tự động (theo mùa)",
+    arena: "Sân đấu",
+    christmas: "Giáng sinh",
+    newyear: "Năm mới",
   },
   ptr: {
     pull: "Kéo để làm mới",

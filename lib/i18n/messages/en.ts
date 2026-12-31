@@ -17,6 +17,11 @@ const en = {
   theme: {
     light: "Switch to light mode",
     dark: "Switch to dark mode",
+    label: "Theme",
+    auto: "Auto (seasonal)",
+    arena: "Arena",
+    christmas: "Christmas",
+    newyear: "New Year",
   },
   ptr: {
     pull: "Pull to refresh",

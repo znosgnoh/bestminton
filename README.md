@@ -19,6 +19,7 @@ A mobile-first web app for managing badminton team sessions end-to-end: scheduli
 - **Captain PIN** — Optional `CAPTAIN_PIN` protects `/management` and captain-only API mutations (settlement, Splitwise sync, member/match edits, ledger transactions); unset = no captain gate (handy for local dev)
 - **Member PIN** — `MEMBER_PIN` (default `12345`) for balances mark-paid, nước cam settle, and kèo start/resolve/bulk; set empty to disable
 - **Dark mode** — System preference detected on load; toggleable in the header
+- **Seasonal themes** — Header picker for Arena, Christmas, and New Year (plus Auto, which uses Christmas Dec 1–26 and New Year Dec 27–Jan 7, Asia/Singapore). Light/dark still applies on top.
 
 ---
 

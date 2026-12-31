@@ -15,11 +15,18 @@ import "@fontsource/caveat/600.css";
 import "@fontsource/caveat/700.css";
 import AppHeader from "@/components/layout/AppHeader";
 import NavigationProgress from "@/components/layout/NavigationProgress";
+import SeasonalDecor from "@/components/layout/SeasonalDecor";
 import PullToRefresh from "@/components/PullToRefresh";
 import PwaRegister from "@/components/PwaRegister";
 import { LocaleProvider } from "@/contexts/LocaleContext";
 import { isLocale, LOCALE_STORAGE_KEY } from "@/lib/i18n";
-import { isTheme, THEME_COOKIE_KEY, THEME_STORAGE_KEY } from "@/lib/theme";
+import {
+  isTheme,
+  resolveSkin,
+  SKIN_COOKIE_KEY,
+  THEME_COOKIE_KEY,
+  themeBootScript,
+} from "@/lib/theme";
 import { SITE_SHORT, SITE_TITLE } from "./layout.constants";
 import "./globals.css";
 
@@ -58,6 +65,8 @@ export default async function RootLayout({
   const initialLocale = storedLocale && isLocale(storedLocale) ? storedLocale : "en";
   const storedTheme = cookieStore.get(THEME_COOKIE_KEY)?.value;
   const isDark = isTheme(storedTheme) ? storedTheme === "dark" : false;
+  const storedSkin = cookieStore.get(SKIN_COOKIE_KEY)?.value;
+  const skin = resolveSkin(storedSkin);
 
   const htmlClass = ["h-full", "antialiased", isDark ? "dark" : ""].filter(Boolean).join(" ");
 
@@ -65,12 +74,13 @@ export default async function RootLayout({
     <html
       lang={initialLocale === "zh" ? "zh-CN" : initialLocale}
       className={htmlClass}
+      data-skin={skin}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var c=${JSON.stringify(THEME_COOKIE_KEY)};var t=localStorage.getItem(k);var dark=t==='dark'||(t===null&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);document.cookie=c+'='+(dark?'dark':'light')+';path=/;max-age=31536000;SameSite=Lax';}catch(e){}})()`,
+            __html: themeBootScript(),
           }}
         />
         <script
@@ -81,12 +91,15 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex min-w-0 flex-col overflow-x-clip">
         <LocaleProvider initialLocale={initialLocale}>
-          <NavigationProgress />
-          <AppHeader />
-          <main className="flex-1 min-w-0">
-            <PullToRefresh>{children}</PullToRefresh>
-          </main>
-          <PwaRegister />
+          <SeasonalDecor />
+          <div className="relative z-[1] flex min-h-full min-w-0 flex-1 flex-col">
+            <NavigationProgress />
+            <AppHeader />
+            <main className="flex-1 min-w-0">
+              <PullToRefresh>{children}</PullToRefresh>
+            </main>
+            <PwaRegister />
+          </div>
         </LocaleProvider>
       </body>
     </html>
