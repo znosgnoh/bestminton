@@ -23,6 +23,14 @@ export function filterEligibleRecipients(rows: EligibleRow[]): EmailRecipient[] 
     .map((m) => ({ memberId: m.id, email: m.email!, name: m.name }));
 }
 
+export async function registeredMembersForMatch(matchId: number): Promise<EmailRecipient[]> {
+  const registered = await db.matchRegistration.findMany({
+    where: { matchId },
+    select: { memberId: true },
+  });
+  return eligibleMembersByIds(registered.map((r) => r.memberId));
+}
+
 export async function unregisteredMembersForMatch(matchId: number): Promise<EmailRecipient[]> {
   const registered = await db.matchRegistration.findMany({
     where: { matchId },

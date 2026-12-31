@@ -69,6 +69,8 @@ model Match {
   maxPlayers                  Int?
   /// Shuttle count/price, court rate, and who booked × hours
   settlementDetails           Json?
+  /// Set when the captain cancels the session; null = active
+  cancelledAt                 DateTime?
   createdAt                   DateTime @default(now())
 
   paidBy                Member?             @relation("MatchPayer", fields: [paidByMemberId], references: [id])
@@ -181,6 +183,7 @@ enum EmailEventType {
   MATCH_CREATED
   MATCH_REMINDER_96H
   MATCH_REMINDER_48H
+  MATCH_CANCELLED
   CHALLENGE_RESOLVED
   DRINK_DEBT_SETTLED
   LEDGER_RECORDED

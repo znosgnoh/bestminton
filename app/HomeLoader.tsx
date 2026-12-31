@@ -20,7 +20,7 @@ export default async function HomeLoader() {
       const now = new Date();
       const [upcomingRaw, pastRaw] = await Promise.all([
         db.match.findMany({
-          where: { scheduledAt: { gte: now } },
+          where: { scheduledAt: { gte: now }, cancelledAt: null },
           include: MATCH_LIST_INCLUDE,
           orderBy: { scheduledAt: "asc" },
         }),

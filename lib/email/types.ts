@@ -6,8 +6,15 @@ export interface EmailRecipient {
   name: string;
 }
 
+export interface EmailAttachment {
+  filename: string;
+  content: string;
+  contentType?: string;
+}
+
 export interface RenderedEmail {
   subject: string;
   html: string;
   text: string;
+  attachments?: EmailAttachment[];
 }

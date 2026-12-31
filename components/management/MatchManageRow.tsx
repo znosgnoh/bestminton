@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Pencil, Trash2, Loader2, MapPin, Users, RefreshCw, CheckCircle, ClipboardList, Copy } from "lucide-react";
+import { Pencil, Trash2, Loader2, MapPin, Users, RefreshCw, CheckCircle, ClipboardList, Copy, Ban, RotateCcw } from "lucide-react";
+import { isMatchCancelled } from "@/lib/matchCancelled";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorBanner from "@/components/ui/ErrorBanner";
 import TournamentBadge from "@/components/matches/TournamentBadge";
@@ -42,9 +43,14 @@ export default function MatchManageRow({
   onClone,
 }: MatchManageRowProps) {
   const { t } = useI18n();
-  const [mode, setMode] = useState<"view" | "editing" | "deleting">("view");
+  const [mode, setMode] = useState<"view" | "editing" | "deleting" | "cancelling" | "restoring">(
+    "view"
+  );
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [acting, setActing] = useState(false);
+  const cancelled = isMatchCancelled(match);
   const settleHref = `/matches/${match.id}?manage=1`;
   const curSym = getCurrencySymbol();
 
@@ -78,6 +84,36 @@ export default function MatchManageRow({
       setMode("view");
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function handleCancel() {
+    setActing(true);
+    setActionError(null);
+    try {
+      const updated = await dataService.cancelMatch(match.id);
+      onUpdated(updated);
+      setMode("view");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to cancel.");
+      setMode("view");
+    } finally {
+      setActing(false);
+    }
+  }
+
+  async function handleRestore() {
+    setActing(true);
+    setActionError(null);
+    try {
+      const updated = await dataService.restoreMatch(match.id);
+      onUpdated(updated);
+      setMode("view");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to restore.");
+      setMode("view");
+    } finally {
+      setActing(false);
     }
   }
 
@@ -125,6 +161,9 @@ export default function MatchManageRow({
                   <RefreshCw size={10} />
                   Weekly
                 </span>
+              )}
+              {cancelled && (
+                <span className="tet-badge-cancelled shrink-0">{t("common.cancelledBadge")}</span>
               )}
               {match.synced && (
                 <span className="tet-badge-synced shrink-0">
@@ -191,6 +230,37 @@ export default function MatchManageRow({
             >
               <Copy size={16} />
             </button>
+            {!isPast && !cancelled && (
+              <button
+                type="button"
+                onClick={() => setMode("cancelling")}
+                disabled={acting}
+                className="tet-btn-icon-danger"
+                title={t("management.cancelMatch")}
+              >
+                {acting && mode === "cancelling" ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Ban size={16} />
+                )}
+              </button>
+            )}
+            {!isPast && cancelled && (
+              <button
+                type="button"
+                onClick={() => setMode("restoring")}
+                disabled={acting}
+                className="tet-btn-ghost px-2 py-1.5 text-xs"
+                title={t("management.restoreMatch")}
+              >
+                {acting && mode === "restoring" ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <RotateCcw size={14} />
+                )}
+                {t("management.restoreMatch")}
+              </button>
+            )}
             <button onClick={() => setMode("editing")} className="tet-btn-icon">
               <Pencil size={16} />
             </button>
@@ -212,6 +282,29 @@ export default function MatchManageRow({
       {deleteError && (
         <ErrorBanner message={deleteError} onRetry={() => setDeleteError(null)} />
       )}
+      {actionError && (
+        <ErrorBanner message={actionError} onRetry={() => setActionError(null)} />
+      )}
+
+      <ConfirmDialog
+        open={mode === "cancelling"}
+        title={t("management.cancelMatchTitle")}
+        message={t("management.cancelMatchMessage")}
+        confirmLabel={t("management.cancelMatchConfirm")}
+        cancelLabel={t("management.keepMatch")}
+        onConfirm={handleCancel}
+        onCancel={() => setMode("view")}
+      />
+
+      <ConfirmDialog
+        open={mode === "restoring"}
+        title={t("management.restoreMatchTitle")}
+        message={t("management.restoreMatchMessage")}
+        confirmLabel={t("management.restoreMatchConfirm")}
+        danger={false}
+        onConfirm={handleRestore}
+        onCancel={() => setMode("view")}
+      />
 
       <ConfirmDialog
         open={mode === "deleting"}

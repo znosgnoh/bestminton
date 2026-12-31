@@ -55,6 +55,8 @@ const vi: Messages = {
     weekly: "Hàng tuần",
     synced: "Đã sync",
     youtubeVideo: "Video YouTube",
+    cancelled: "Đã hủy",
+    cancelledBadge: "Đã hủy",
   },
   status: {
     pending: "Chờ gạ",
@@ -153,6 +155,12 @@ const vi: Messages = {
       "Trận đã đủ người. Đội trưởng vẫn có thể cập nhật danh sách từ Quản lý.",
     registeredWithCap: "Đã đăng ký ({count}/{max} · {slots})",
     tournament: "Giải đấu",
+    addToCalendar: "Thêm vào lịch",
+    calendarFile: "File lịch",
+    googleCalendar: "Google Calendar",
+    outlookCalendar: "Outlook",
+    matchCancelled: "Trận này đã bị hủy.",
+    matchCancelledHint: "Trận này đã bị hủy. Đăng ký đã đóng.",
   },
   challenges: {
     title: "Kèo",
@@ -443,6 +451,16 @@ const vi: Messages = {
     syncEmailsSkippedUnmapped: "User Splitwise chưa link trong app: {names}.",
     clone: "Nhân bản",
     cloneTitle: "Nhân bản trận",
+    cancelMatch: "Hủy trận",
+    cancelMatchTitle: "Hủy trận này?",
+    cancelMatchMessage:
+      "Người đã đăng ký sẽ nhận email. Bạn có thể khôi phục trận cho đến giờ bắt đầu.",
+    cancelMatchConfirm: "Hủy trận",
+    keepMatch: "Giữ trận",
+    restoreMatch: "Khôi phục",
+    restoreMatchTitle: "Khôi phục trận này?",
+    restoreMatchMessage: "Trận sẽ hiện lại ở mục sắp tới và đăng ký sẽ mở lại.",
+    restoreMatchConfirm: "Khôi phục",
     cloneHint:
       "Đã copy tên, sân, giờ, giải đấu, giới hạn người và lịch tuần. Chọn ngày mới — người chơi không được copy.",
     tournamentMatch: "Trận giải đấu (giao diện lửa)",

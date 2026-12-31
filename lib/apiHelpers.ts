@@ -46,14 +46,16 @@ export function requirePastMatchAdminPin(
   return requireAdminPin(pinFromRequest(request, body));
 }
 
-/** True when self-registration is locked (past match or deadline passed). */
+/** True when self-registration is locked (cancelled, past match, or deadline passed). */
 export function isRegistrationEditLocked(
   match: {
     scheduledAt: Date | string;
     registrationClosesAt?: Date | string | null;
+    cancelledAt?: Date | string | null;
   },
   nowMs: number = Date.now()
 ): boolean {
+  if (match.cancelledAt != null && match.cancelledAt !== "") return true;
   if (new Date(match.scheduledAt).getTime() < nowMs) return true;
   if (
     match.registrationClosesAt != null &&
@@ -74,9 +76,13 @@ export function requireRegistrationEditAccess(
   match: {
     scheduledAt: Date | string;
     registrationClosesAt?: Date | string | null;
+    cancelledAt?: Date | string | null;
   },
   body?: { pin?: string }
 ) {
+  if (match.cancelledAt != null && match.cancelledAt !== "") {
+    return NextResponse.json({ error: "This match has been cancelled." }, { status: 409 });
+  }
   if (!isRegistrationEditLocked(match)) return null;
   return requireAdminPin(pinFromRequest(request, body));
 }

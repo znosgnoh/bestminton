@@ -50,4 +50,18 @@ describe("isRegistrationEditLocked", () => {
       true
     );
   });
+
+  it("locks cancelled matches", () => {
+    assert.equal(
+      isRegistrationEditLocked(
+        {
+          scheduledAt: "2026-10-22T12:00:00.000Z",
+          registrationClosesAt: null,
+          cancelledAt: "2026-10-21T10:00:00.000Z",
+        },
+        now
+      ),
+      true
+    );
+  });
 });

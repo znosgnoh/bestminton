@@ -260,6 +260,10 @@
     @apply shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300;
   }
 
+  .tet-badge-cancelled {
+    @apply inline-flex shrink-0 items-center rounded-full bg-red-50 dark:bg-red-950/50 px-2.5 py-1 text-xs font-medium text-red-700 dark:text-red-300 ring-1 ring-red-200/60 dark:ring-red-500/30;
+  }
+
   .tet-badge-gold {
     @apply inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300 ring-1 ring-amber-200/50 dark:ring-amber-500/40;
   }

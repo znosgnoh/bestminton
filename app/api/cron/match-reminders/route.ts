@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { databaseErrorResponse, requireDatabase } from "@/lib/apiHelpers";
 import { runMatchReminderCron, runMonthlyDebtReminderCron } from "@/lib/email/events";
+import { ensureMaxPlayersColumn } from "@/lib/ensureMaxPlayers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest) {
   if (unavailable) return unavailable;
 
   try {
+    await ensureMaxPlayersColumn();
     // Month-end court-money reminder runs from this same daily job so Hobby
     // stays at two vercel.json cron entries (stale-challenges + this route).
     const [reminders, monthlyDebt] = await Promise.all([

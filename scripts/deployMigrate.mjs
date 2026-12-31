@@ -6,6 +6,7 @@ import { execSync } from "node:child_process";
 
 /** Newest-first: resolve the most likely stuck migration, then retry deploy. */
 const STUCK_MIGRATION_CANDIDATES = [
+  "20261230120000_match_cancelled_at",
   "20261118120000_match_max_players",
   "20261116093000_member_paynow_mobile",
 ];

@@ -15,6 +15,7 @@ import { HomePageSkeleton, MatchCardSkeleton } from "@/components/ui/Skeleton";
 import MatchCard from "./MatchCard";
 import { useI18n } from "@/contexts/LocaleContext";
 import * as dataService from "@/lib/dataService";
+import { isMatchCancelled } from "@/lib/matchCancelled";
 import type { MatchDTO } from "@/lib/types";
 
 const PAGE_SIZE = 10;
@@ -30,7 +31,9 @@ interface MatchTabsProps {
 function splitMatches(matches: MatchDTO[]): { upcoming: MatchDTO[]; past: MatchDTO[] } {
   const now = new Date();
   return {
-    upcoming: matches.filter((m) => new Date(m.scheduledAt) >= now),
+    upcoming: matches.filter(
+      (m) => new Date(m.scheduledAt) >= now && !isMatchCancelled(m)
+    ),
     past: matches.filter((m) => new Date(m.scheduledAt) < now).reverse(),
   };
 }

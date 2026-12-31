@@ -75,7 +75,7 @@ Simple status for all user stories. Update **Status** to `Done` or `Not done`.
 | --- | --- | --- |
 | US-33 | Captain PIN for Management Page | Not done |
 | US-34 | Share Match Link | Not done |
-| US-35 | Match Cancellation | Not done |
+| US-35 | Match Cancellation | Done |
 | US-36 | Player Attendance Statistics | Not done |
 | US-37 | Recurring Match Auto-Advance | Not done |
 | US-38 | Cost History Export | Not done |

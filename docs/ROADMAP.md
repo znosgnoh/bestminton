@@ -23,16 +23,9 @@ On the match detail page, a **Share** button copies the match URL to the clipboa
 
 ---
 
-### US-35: Match Cancellation
+### US-35: Match Cancellation — **shipped**
 
-Allow the captain to cancel a scheduled match from `/management`. A cancelled match is hidden from the homepage upcoming tab and marked with a "Cancelled" badge in management.
-
-**Acceptance criteria sketch:**
-
-- Cancel button on upcoming match rows in management (alongside edit/delete).
-- Confirmation dialog before cancelling.
-- Cancelled matches are visually distinct and excluded from the homepage.
-- Cancellation is reversible (restore button) until the match date passes.
+Captain can cancel a scheduled match from `/management`. Cancelled matches are hidden from the homepage upcoming tab, marked with a "Cancelled" badge, and registered players with email notifications on receive a cancellation email. Restore is available until the match start time.
 
 ---
 

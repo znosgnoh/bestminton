@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { pinFromRequest, requireAdminPin } from "@/lib/apiHelpers";
+import { deferNotification } from "@/lib/email/defer";
+import { notifyMatchCancelled } from "@/lib/email/events";
 import { ensureMaxPlayersColumn } from "@/lib/ensureMaxPlayers";
+import { isMatchCancelled } from "@/lib/matchCancelled";
 import { parseMaxPlayersField } from "@/lib/matchCapacity";
 import { MATCH_FULL_INCLUDE } from "@/lib/prismaIncludes";
 import { revalidateMatchPages } from "@/lib/revalidate";
@@ -190,7 +193,10 @@ export async function DELETE(
   if (pinDenied) return pinDenied;
 
   try {
-    const existing = await db.match.findUniqueOrThrow({ where: { id } });
+    const existing = await db.match.findUniqueOrThrow({
+      where: { id },
+      include: { registrations: { select: { memberId: true } } },
+    });
     if (existing.synced && !body.confirmSynced) {
       return NextResponse.json(
         {
@@ -201,7 +207,27 @@ export async function DELETE(
       );
     }
 
+    const shouldNotifyCancel =
+      existing.scheduledAt.getTime() >= Date.now() &&
+      !isMatchCancelled(existing) &&
+      existing.registrations.length > 0;
+    const recipientIds = existing.registrations.map((r) => r.memberId);
+    const cancelledAt = new Date();
+
     await db.match.delete({ where: { id } });
+    if (shouldNotifyCancel) {
+      deferNotification(() =>
+        notifyMatchCancelled({
+          matchId: id,
+          cancelledAt,
+          title: existing.title,
+          venue: existing.venue,
+          scheduledAt: existing.scheduledAt,
+          hours: existing.hours,
+          recipientIds,
+        })
+      );
+    }
     revalidateMatchPages(id);
     return NextResponse.json({ success: true });
   } catch (err) {
